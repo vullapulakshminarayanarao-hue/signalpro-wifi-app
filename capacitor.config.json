@@ -1,0 +1,8 @@
+{
+  "appId": "com.signalpro.app",
+  "appName": "SignalPro",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
