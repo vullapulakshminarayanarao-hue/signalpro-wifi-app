@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SignalPro – WiFi Signal & Speed Test</title>
+<style>
+:root{
+  --bg:#0b1220;--card:#121a2e;--card2:#18223b;--line:#253152;--text:#eaf0ff;--muted:#8b98bb;
+  --low:#ef4444;--weak:#f59e0b;--good:#22c55e;--exc:#06b6d4;--accent:#6366f1;
+  --c:var(--muted);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,#1b2a5a55,transparent),var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{max-width:480px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#06b6d4);display:grid;place-items:center;box-shadow:0 6px 20px #6366f155}
+.brand h1{font-size:18px;margin:0;letter-spacing:.2px}
+.brand small{color:var(--muted);font-size:11px;display:block;margin-top:1px}
+.pill{font-size:11px;padding:5px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px;box-shadow:0 10px 30px #0006}
+.gauge{position:relative;width:100%;max-width:320px;margin:0 auto}
+.gauge svg{width:100%;display:block}
+.gtrack{fill:none;stroke:#222d4d;stroke-width:16;stroke-linecap:round}
+.gval{fill:none;stroke:var(--c);stroke-width:16;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1),stroke .4s;filter:drop-shadow(0 0 8px var(--c))}
+.gcenter{position:absolute;left:0;right:0;top:44%;text-align:center}
+.level{font-size:34px;font-weight:800;color:var(--c);letter-spacing:.5px;transition:color .4s}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.score{font-size:13px;color:var(--muted);margin-top:6px}
+.bars{display:flex;justify-content:center;align-items:flex-end;gap:5px;height:26px;margin-top:14px}
+.bars i{width:9px;border-radius:3px;background:#2a3558;transition:background .4s}
+.bars i.on{background:var(--c)}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
+.legend div{font-size:10.5px;text-align:center;padding:6px 2px;border-radius:9px;background:#0f1730;color:var(--muted);border:1px solid transparent}
+.legend div.act{color:#fff;border-color:currentColor}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#0f1730;border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:19px}
+.stat span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+h2{font-size:14px;margin:0 0 14px;color:var(--muted);font-weight:600;letter-spacing:.8px;text-transform:uppercase}
+.speed{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sp{background:#0f1730;border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;overflow:hidden}
+.sp .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;gap:6px}
+.sp .num{font-size:32px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+.sp .u{font-size:12px;color:var(--muted);font-weight:500;margin-left:3px}
+.sp .bar{height:4px;border-radius:4px;background:#222d4d;margin-top:12px;overflow:hidden}
+.sp .bar i{display:block;height:100%;width:0;border-radius:4px;transition:width .25s}
+.dl .bar i{background:linear-gradient(90deg,#22c55e,#06b6d4)}
+.ul .bar i{background:linear-gradient(90deg,#6366f1,#a855f7)}
+.btn{width:100%;margin-top:16px;border:0;border-radius:16px;padding:16px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,#6366f1,#06b6d4);box-shadow:0 8px 24px #6366f155;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6}
+.status{text-align:center;font-size:12px;color:var(--muted);margin-top:10px;min-height:16px}
+.hist{display:flex;align-items:flex-end;gap:3px;height:60px}
+.hist i{flex:1;border-radius:3px 3px 0 0;background:var(--accent);min-height:3px;opacity:.85;transition:height .4s}
+.row{display:flex;justify-content:space-between;font-size:13px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row span{color:var(--muted)}
+.note{font-size:11px;color:var(--muted);line-height:1.5;text-align:center;margin-top:6px}
+.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.2a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1" fill="#fff"/></svg>
+      </div>
+      <div><h1>SignalPro</h1><small>WiFi Analyzer &amp; Speed Test</small></div>
+    </div>
+    <div class="pill"><span class="dot"></span><span id="net">Detecting…</span></div>
+  </header>
+
+  <section class="card">
+    <div class="gauge">
+      <svg viewBox="0 0 220 130">
+        <path class="gtrack" d="M20 110 A90 90 0 0 1 200 110"/>
+        <path id="gv" class="gval" d="M20 110 A90 90 0 0 1 200 110" stroke-dasharray="282.74" stroke-dashoffset="282.74"/>
+      </svg>
+      <div class="gcenter">
+        <div class="level" id="level">—</div>
+        <div class="sub" id="levelSub">Measuring signal…</div>
+        <div class="score" id="score"></div>
+      </div>
+    </div>
+    <div class="bars" id="bars">
+      <i style="height:7px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:26px"></i>
+    </div>
+    <div class="legend">
+      <div data-l="low" style="color:var(--low)">Low</div>
+      <div data-l="weak" style="color:var(--weak)">Weak</div>
+      <div data-l="good" style="color:var(--good)">Good</div>
+      <div data-l="exc" style="color:var(--exc)">Excellent</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Live Metrics</h2>
+    <div class="grid">
+      <div class="stat"><b id="ping">–</b><span>Ping ms</span></div>
+      <div class="stat"><b id="jit">–</b><span>Jitter ms</span></div>
+      <div class="stat"><b id="loss">–</b><span>Loss %</span></div>
+    </div>
+    <h2 style="margin-top:18px">Latency Trend</h2>
+    <div class="hist" id="hist"></div>
+  </section>
+
+  <section class="card">
+    <h2>Speed Test</h2>
+    <div class="speed">
+      <div class="sp dl">
+        <div class="lbl"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"><path d="M12 4v14M6 12l6 6 6-6"/></svg>Download</div>
+        <div class="num"><span id="dl">0.0</span><span class="u">Mbps</span></div>
+        <div class="bar"><i id="dlb"></i></div>
+      </div>
+      <div class="sp ul">
+        <div class="lbl"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="3" stroke-linecap="round"><path d="M12 20V6M6 12l6-6 6 6"/></svg>Upload</div>
+        <div class="num"><span id="ul">0.0</span><span class="u">Mbps</span></div>
+        <div class="bar"><i id="ulb"></i></div>
+      </div>
+    </div>
+    <button class="btn" id="run">Start Speed Test</button>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>Connection Info</h2>
+    <div class="row"><span>Connection type</span><b id="i1">–</b></div>
+    <div class="row"><span>Network class</span><b id="i2">–</b></div>
+    <div class="row"><span>Est. bandwidth</span><b id="i3">–</b></div>
+    <div class="row"><span>Data saver</span><b id="i4">–</b></div>
+    <div class="row"><span>Last updated</span><b id="i5">–</b></div>
+  </section>
+
+  <p class="note">Signal quality is calculated from live latency, jitter, packet loss and bandwidth. Browsers cannot read raw dBm; for hardware RSSI, wrap this app natively (see README).</p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const LEVELS = {
+    low:  {name:'LOW',       sub:'Very poor connection', color:'#ef4444', bars:1},
+    weak: {name:'WEAK',      sub:'Unstable / slow',       color:'#f59e0b', bars:2},
+    good: {name:'GOOD',      sub:'Stable connection',     color:'#22c55e', bars:3},
+    exc:  {name:'EXCELLENT', sub:'Fast & reliable',       color:'#06b6d4', bars:4}
+  };
+  const PING_URL = 'https://speed.cloudflare.com/__down?bytes=0';
+  const DOWN_URL = 'https://speed.cloudflare.com/__down?bytes=';
+  const UP_URL   = 'https://speed.cloudflare.com/__up';
+  const CIRC = 282.74;
+  const hist = [];
+  let testing = false, lastDl = null;
+
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const median = a => { const s=[...a].sort((x,y)=>x-y); return s.length ? s[Math.floor(s.length/2)] : 0; };
+
+  async function pingOnce(){
+    const t = performance.now();
+    try{
+      await fetch(PING_URL + '&t=' + Math.random(), {cache:'no-store'});
+      return performance.now() - t;
+    }catch(e){ return null; }
+  }
+
+  function score(ping, jitter, loss, mbps){
+    // latency 0-45, jitter 0-20, loss 0-20, bandwidth 0-15
+    const sp = clamp(1 - (ping - 25) / 275, 0, 1) * 45;
+    const sj = clamp(1 - jitter / 60, 0, 1) * 20;
+    const sl = clamp(1 - loss / 25, 0, 1) * 20;
+    let bw = navigator.connection && navigator.connection.downlink ? navigator.connection.downlink : null;
+    if (lastDl != null) bw = lastDl;
+    const sb = bw == null ? 10 : clamp(bw / 25, 0, 1) * 15;
+    return Math.round(sp + sj + sl + sb);
+  }
+  const levelOf = s => s >= 80 ? 'exc' : s >= 55 ? 'good' : s >= 30 ? 'weak' : 'low';
+
+  function render(key, sc){
+    const L = LEVELS[key];
+    document.documentElement.style.setProperty('--c', L.color);
+    $('level').textContent = L.name;
+    $('levelSub').textContent = L.sub;
+    $('score').textContent = sc != null ? 'Signal quality ' + sc + '%' : '';
+    $('gv').style.strokeDashoffset = CIRC * (1 - (sc || 0) / 100);
+    [...$('bars').children].forEach((b,i) => b.classList.toggle('on', i < L.bars));
+    document.querySelectorAll('.legend div').forEach(d => d.classList.toggle('act', d.dataset.l === key));
+  }
+
+  function drawHist(){
+    const h = $('hist'); h.innerHTML = '';
+    const max = Math.max(100, ...hist);
+    hist.forEach(v => { const i = document.createElement('i'); i.style.height = clamp(v / max * 100, 4, 100) + '%'; h.appendChild(i); });
+  }
+
+  function info(){
+    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    $('i1').textContent = c && c.type ? c.type : (navigator.onLine ? 'Online' : 'Offline');
+    $('i2').textContent = c && c.effectiveType ? c.effectiveType.toUpperCase() : 'n/a';
+    $('i3').textContent = c && c.downlink ? c.downlink + ' Mbps' : 'n/a';
+    $('i4').textContent = c ? (c.saveData ? 'On' : 'Off') : 'n/a';
+    $('i5').textContent = new Date().toLocaleTimeString();
+    $('net').textContent = navigator.onLine ? (c && c.type === 'wifi' ? 'WiFi' : 'Online') : 'Offline';
+  }
+
+  async function monitor(){
+    if (testing) return;
+    info();
+    if (!navigator.onLine){ render('low', 0); $('ping').textContent='–'; $('jit').textContent='–'; $('loss').textContent='100'; $('levelSub').textContent='No connection'; return; }
+    const samples = []; let lost = 0;
+    for (let i = 0; i < 5; i++){
+      const p = await pingOnce();
+      if (p == null) lost++; else samples.push(p);
+    }
+    const loss = lost / 5 * 100;
+    if (!samples.length){ render('low', 0); $('loss').textContent = '100'; return; }
+    const ping = median(samples);
+    let jit = 0;
+    for (let i = 1; i < samples.length; i++) jit += Math.abs(samples[i] - samples[i-1]);
+    jit = samples.length > 1 ? jit / (samples.length - 1) : 0;
+    $('ping').textContent = Math.round(ping);
+    $('jit').textContent = Math.round(jit);
+    $('loss').textContent = Math.round(loss);
+    hist.push(ping); if (hist.length > 30) hist.shift(); drawHist();
+    const sc = score(ping, jit, loss);
+    render(levelOf(sc), sc);
+  }
+
+  async function downloadTest(){
+    const ctrl = new AbortController();
+    const start = performance.now();
+    let bytes = 0, done = false;
+    const stop = setTimeout(() => { done = true; ctrl.abort(); }, 8000);
+    const worker = async () => {
+      try{
+        const r = await fetch(DOWN_URL + 30000000 + '&t=' + Math.random(), {cache:'no-store', signal:ctrl.signal});
+        const rd = r.body.getReader();
+        while (true){
+          const {value, done: d} = await rd.read();
+          if (d) break;
+          bytes += value.length;
+          const s = (performance.now() - start) / 1000;
+          const mbps = bytes * 8 / s / 1e6;
+          $('dl').textContent = mbps.toFixed(1);
+          $('dlb').style.width = clamp(mbps / 100 * 100, 3, 100) + '%';
+        }
+      }catch(e){}
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    clearTimeout(stop);
+    const s = (performance.now() - start) / 1000;
+    return bytes * 8 / s / 1e6;
+  }
+
+  function uploadTest(){
+    return new Promise(resolve => {
+      const size = 12 * 1024 * 1024;
+      const data = new Uint8Array(size);
+      for (let i = 0; i < size; i += 65536) crypto.getRandomValues(data.subarray(i, Math.min(i + 65536, size)));
+      const xhr = new XMLHttpRequest();
+      const start = performance.now();
+      let last = 0;
+      xhr.open('POST', UP_URL, true);
+      xhr.timeout = 10000;
+      xhr.upload.onprogress = e => {
+        const s = (performance.now() - start) / 1000;
+        if (s <= 0) return;
+        last = e.loaded * 8 / s / 1e6;
+        $('ul').textContent = last.toFixed(1);
+        $('ulb').style.width = clamp(last / 50 * 100, 3, 100) + '%';
+      };
+      xhr.onload = () => resolve(last);
+      xhr.onerror = xhr.ontimeout = () => resolve(last);
+      xhr.send(data);
+    });
+  }
+
+  async function runTest(){
+    if (testing) return;
+    testing = true;
+    const btn = $('run'); btn.disabled = true; btn.textContent = 'Testing…';
+    $('dl').textContent = $('ul').textContent = '0.0';
+    $('dlb').style.width = $('ulb').style.width = '0';
+    try{
+      $('status').textContent = 'Testing download speed…';
+      const d = await downloadTest();
+      $('dl').textContent = d.toFixed(1); lastDl = d;
+      $('status').textContent = 'Testing upload speed…';
+      const u = await uploadTest();
+      $('ul').textContent = u.toFixed(1);
+      $('status').textContent = 'Test complete • ' + new Date().toLocaleTimeString();
+    }catch(e){
+      $('status').textContent = 'Test failed. Check your connection.';
+    }
+    testing = false; btn.disabled = false; btn.textContent = 'Run Again';
+    monitor();
+  }
+
+  $('run').addEventListener('click', runTest);
+  addEventListener('online', monitor); addEventListener('offline', monitor);
+  if (navigator.connection) navigator.connection.addEventListener('change', monitor);
+  render('low', 0); $('level').textContent = '—'; $('levelSub').textContent = 'Measuring signal…';
+  monitor(); setInterval(monitor, 4000);
+})();
+</script>
+</body>
+</html>
