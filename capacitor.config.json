@@ -2,6 +2,7 @@
   "appId": "com.signalpro.app",
   "appName": "SignalPro",
   "webDir": "www",
+  "backgroundColor": "#0b1220",
   "server": {
     "androidScheme": "https"
   }
