@@ -295,8 +295,8 @@ const P = {
   bolt:'M13 2L4 14h7l-1 8 9-12h-7z', activity:'M3 12h4l3-8 4 16 3-8h4'
 };
 const ico = (n, s=20, c='currentColor') => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
-const LOGO = `<svg width="22" height="22" viewBox="0 0 1024 1024"><defs><linearGradient id="lg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><g fill="none" stroke="url(#lg)" stroke-width="76" stroke-linecap="round"><path d="M391.8 579.8A170 170 0 0 1 632.2 579.8"/><path d="M306.9 494.9A290 290 0 0 1 717.1 494.9"/><path d="M222.1 410.1A410 410 0 0 1 801.9 410.1"/><circle cx="512" cy="706" r="50" fill="url(#lg)" stroke="none"/></g></svg>`;
-$$('[data-logo]').forEach(e => e.innerHTML = LOGO);
+const logoSVG = n => `<svg width="22" height="22" viewBox="0 0 1024 1024"><defs><linearGradient id="lg${n}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><g fill="none" stroke="url(#lg${n})" stroke-width="76" stroke-linecap="round"><path d="M391.8 579.8A170 170 0 0 1 632.2 579.8"/><path d="M306.9 494.9A290 290 0 0 1 717.1 494.9"/><path d="M222.1 410.1A410 410 0 0 1 801.9 410.1"/><circle cx="512" cy="706" r="50" fill="url(#lg${n})" stroke="none"/></g></svg>`;
+$$('[data-logo]').forEach((e,i) => e.innerHTML = logoSVG(i));
 $$('[data-i]').forEach(e => e.innerHTML = ico(e.dataset.i, +e.dataset.s || 20, e.dataset.c || 'currentColor'));
 
 /* ---------- storage / settings ---------- */
@@ -437,7 +437,7 @@ const ACT = [
 ];
 function renderExp(){
   const m = Object.assign({}, cur || {}, lastSpeed ? {dl:lastSpeed.dl, ul:lastSpeed.ul} : {});
-  $('#expSrc').textContent = lastSpeed ? 'from last speed test' : 'estimated';
+  $('#expSrc').textContent = lastSpeed ? 'last test' : 'estimated';
   $('#exp').innerHTML = ACT.map(a => {
     const g = a[3](m).filter(v => v != null);
     const r = g.length ? Math.min(...g) : null;
