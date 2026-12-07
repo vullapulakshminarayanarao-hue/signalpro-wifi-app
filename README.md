@@ -1,4 +1,4 @@
-# SignalPro
+# SignalPro 2.0
 
-WiFi signal quality (Low / Weak / Good / Excellent) and speed test app.
+WiFi signal quality meter, speed test, signal finder, stability test and history.
 The APK is built automatically by GitHub Actions and published under Releases.
