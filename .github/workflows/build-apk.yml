@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Signed Android APK
 
 on:
   push:
@@ -11,8 +11,19 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.KEYSTORE_B64 }}
+      KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+      KS_ALIAS: ${{ secrets.KEY_ALIAS }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check signing secrets
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KS_ALIAS" ]; then
+            echo "::error::Signing secrets are missing. Run the SignalPro uploader again to add them."
+            exit 1
+          fi
 
       - uses: actions/setup-node@v4
         with:
@@ -32,27 +43,54 @@ jobs:
       - name: Apply SignalPro app icon
         run: cp -r res-icons/. android/app/src/main/res/
 
+      - name: Set version
+        run: |
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+
       - name: Sync web assets
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Build release APK (unsigned)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk SignalPro.apk
+      - name: Sign APK
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          UNSIGNED=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          "$BT/zipalign" -p -f 4 "$UNSIGNED" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.p12" --ks-type PKCS12 \
+            --ks-key-alias "$KS_ALIAS" --ks-pass env:KS_PASS --key-pass env:KS_PASS \
+            --out SignalPro.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --verbose --print-certs SignalPro.apk
 
-      - name: Upload APK artifact
+      - name: Build and sign AAB (optional)
+        continue-on-error: true
+        working-directory: android
+        run: |
+          ./gradlew bundleRelease
+          cp app/build/outputs/bundle/release/app-release.aab ../SignalPro.aab
+          jarsigner -keystore "$RUNNER_TEMP/release.p12" -storetype PKCS12 \
+            -storepass:env KS_PASS -keypass:env KS_PASS ../SignalPro.aab "$KS_ALIAS"
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: SignalPro-APK
-          path: SignalPro.apk
+          name: SignalPro-signed
+          path: |
+            SignalPro.apk
+            SignalPro.aab
 
-      - name: Publish release with APK
+      - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
           name: SignalPro v1.${{ github.run_number }}
-          files: SignalPro.apk
+          files: |
+            SignalPro.apk
+            SignalPro.aab
