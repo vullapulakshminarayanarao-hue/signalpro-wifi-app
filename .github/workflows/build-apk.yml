@@ -29,6 +29,9 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Apply SignalPro app icon
+        run: cp -r res-icons/. android/app/src/main/res/
+
       - name: Sync web assets
         run: npx cap sync android
 
