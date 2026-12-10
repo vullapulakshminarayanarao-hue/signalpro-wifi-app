@@ -43,11 +43,12 @@ jobs:
       - name: Apply SignalPro app icon
         run: cp -r res-icons/. android/app/src/main/res/
 
-      - name: Set version
+      - name: Set version 1.1.0
         run: |
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          sed -i "s/versionCode 1/versionCode $((1100 + ${{ github.run_number }}))/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.1.0\"/" android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
+          grep -n "targetSdkVersion\|minSdkVersion\|compileSdkVersion" android/variables.gradle
 
       - name: Sync web assets
         run: npx cap sync android
@@ -66,31 +67,31 @@ jobs:
           "$BT/zipalign" -p -f 4 "$UNSIGNED" "$RUNNER_TEMP/aligned.apk"
           "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.p12" --ks-type PKCS12 \
             --ks-key-alias "$KS_ALIAS" --ks-pass env:KS_PASS --key-pass env:KS_PASS \
-            --out SignalPro.apk "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" verify --verbose --print-certs SignalPro.apk
+            --out SignalPro-1.1.0.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --verbose --print-certs SignalPro-1.1.0.apk
 
       - name: Build and sign AAB (optional)
         continue-on-error: true
         working-directory: android
         run: |
           ./gradlew bundleRelease
-          cp app/build/outputs/bundle/release/app-release.aab ../SignalPro.aab
+          cp app/build/outputs/bundle/release/app-release.aab ../SignalPro-1.1.0.aab
           jarsigner -keystore "$RUNNER_TEMP/release.p12" -storetype PKCS12 \
-            -storepass:env KS_PASS -keypass:env KS_PASS ../SignalPro.aab "$KS_ALIAS"
+            -storepass:env KS_PASS -keypass:env KS_PASS ../SignalPro-1.1.0.aab "$KS_ALIAS"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: SignalPro-signed
           path: |
-            SignalPro.apk
-            SignalPro.aab
+            SignalPro-1.1.0.apk
+            SignalPro-1.1.0.aab
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.${{ github.run_number }}
-          name: SignalPro v1.${{ github.run_number }}
+          tag_name: v1.1.0-build${{ github.run_number }}
+          name: SignalPro 1.1.0 (build ${{ github.run_number }})
           files: |
-            SignalPro.apk
-            SignalPro.aab
+            SignalPro-1.1.0.apk
+            SignalPro-1.1.0.aab
